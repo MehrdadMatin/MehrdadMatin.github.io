@@ -39,7 +39,8 @@ a:hover { text-decoration-thickness: 2px; }
 .bar a, .name { padding-block: 8px; }
 .bar nav { display: flex; gap: 26px; }
 .pitch { padding-block: 120px clamp(44px, 6vw, 76px); }
-.pitch h1 { max-width: 11em; font-size: clamp(2.7rem, 6.2vw, 5rem); letter-spacing: -0.03em; }
+.pitch h1 span, .close h2 span { display: block; }
+.pitch h1 { max-width: 15em; font-size: clamp(2.5rem, 5.6vw, 4.6rem); letter-spacing: -0.03em; }
 .pitch p { max-width: 33em; margin-top: 24px; font-size: clamp(1.125rem, 1.6vw, 1.3rem); }
 
 /* Three steps, joined by one thread of the same silk. */
@@ -53,17 +54,19 @@ a:hover { text-decoration-thickness: 2px; }
   .steps li { padding-left: 0; }
 }
 
-.work { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 32px clamp(40px, 7vw, 96px); align-items: center; }
-.shot { display: block; padding: clamp(20px, 3.2vw, 44px); background: var(--panel); }
+.work { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 32px clamp(32px, 5vw, 72px); align-items: center; margin-top: 32px; padding: clamp(24px, 4vw, 52px); background: var(--panel); }
 .shot img { display: block; width: 100%; height: auto; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .45); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .shot:hover img { transform: translateY(-6px); }
-.work p { max-width: 30em; margin-block: 16px 28px; }
+.work h3 { margin-top: 20px; font-size: clamp(2rem, 3vw, 2.6rem); }
+.work .button { margin-top: 28px; }
 
-#experience { margin-top: clamp(88px, 10vw, 136px); }
-.jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; margin: 32px 0 clamp(88px, 10vw, 136px); }
-.jobs li { display: flex; flex-direction: column; min-height: 176px; padding: 24px; background: var(--panel); }
-.jobs h3 { margin-top: auto; font-size: 1.6rem; font-variation-settings: "opsz" 14; }
-.when { align-self: flex-start; padding: 4px 14px; border-radius: 99px; background: var(--paper); font-size: 1rem; font-weight: 600; }
+#industry { margin-top: clamp(80px, 9vw, 120px); }
+.jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px; margin: 32px 0 clamp(88px, 10vw, 136px); }
+.jobs li { padding: 28px; background: var(--panel); }
+.jobs h3 { margin-top: 40px; font-size: 1.7rem; font-variation-settings: "opsz" 14; }
+.when { display: inline-block; padding: 4px 14px; border-radius: 99px; background: var(--paper); font-size: 1rem; font-weight: 600; }
+.role { margin: 6px 0 14px; font-weight: 600; }
+.role + p { max-width: 30em; color: var(--soft); }
 
 .close .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px; padding-block: clamp(88px, 12vw, 150px); }
 .close h2 { max-width: 13em; font-size: clamp(2.2rem, 4.8vw, 4rem); }
