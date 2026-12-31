@@ -78,9 +78,6 @@ a:hover { text-decoration-thickness: 2px; }
 
 .close .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px; padding-block: clamp(88px, 12vw, 150px); }
 .close h2 { max-width: 13em; font-size: clamp(2.2rem, 4.8vw, 4rem); }
-.contact { display: flex; align-items: center; gap: 12px; }
-.contact .button { margin-left: 8px; }
-@media (max-width: 699px) { .contact .button { order: -1; margin: 0 8px 0 0; } }
 .close .button { background: var(--on-silk); color: rgb(var(--veil)); }
 
 @media (min-width: 700px) {
