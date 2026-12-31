@@ -41,7 +41,7 @@ a:hover { text-decoration-thickness: 2px; }
 .bar a, .name { padding-block: 10px; }
 .bar nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 26px); }
 .icon { display: grid; place-items: center; width: 44px; height: 44px; transition: opacity .2s; }
-.icon:hover { opacity: .7; }
+@media (hover: hover) { .icon:hover { opacity: .7; } }
 .icon svg { width: 24px; height: 24px; fill: currentColor; }
 .bar .icon { padding: 0; margin-inline: -9px; }
 .pitch { padding-block: 120px clamp(44px, 6vw, 76px); }
