@@ -50,15 +50,15 @@ void main() {
   vec2 w = (p + .1 * drift + .5 * h) * 15.;
   vec2 f = abs(w - floor(w + .5));
   float star = min(max(f.x, f.y), (f.x + f.y) / 1.4142) - .3;
-  float weave = ((1. - smoothstep(.01, .045, abs(star))) + .6 * (1. - smoothstep(.006, .04, abs(star + .1)))) * WEAVE;
+  float weave = ((1. - smoothstep(.01, .045, abs(star))) + .6 * (1. - smoothstep(.006, .04, abs(star + .1)))) * .28;
 
   colour *= 1. + .5 * weave;
   float sheen = pow(gloss, 7.), spark = pow(gloss, 26.) * (1. + weave);
-  vec3 c = colour * (.13 + .87 * pow(lit, 1.9)) + sheen * colour * .75 + spark * (.6 * colour + SPARK);
+  vec3 c = colour * (.13 + .87 * pow(lit, 1.9)) + sheen * colour * .75 + spark * (.6 * colour + .12);
   c = pow(1. - exp(-1.35 * c), vec3(1.12));
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .012;
   gl_FragColor = vec4(c, 1.);
-}`.replace('WEAVE', '.28').replace('SPARK', '.12');
+}`;
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -78,9 +78,9 @@ function start(canvas) {
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.bindAttribLocation(program, 0, 'p');
-  gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
+  const corner = gl.getAttribLocation(program, 'p');
+  gl.enableVertexAttribArray(corner);
+  gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const at = (name) => gl.getUniformLocation(program, name);
   const uniforms = { size: at('size'), time: at('time'), pointer: at('pointer'), threads: at('threads') };
   gl.uniform1f(at('seed'), Number(canvas.dataset.silk));
@@ -137,7 +137,6 @@ function start(canvas) {
   });
   canvas.addEventListener('webglcontextlost', () => canvas.remove());
   still.addEventListener('change', play);
-  document.addEventListener('silk:dye', () => { dyeCloth(); paint(); });
   dyeCloth();
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; play(); }).observe(canvas);
