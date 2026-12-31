@@ -2,7 +2,8 @@
 @font-face { font-family: "Hanken Grotesk"; src: url("fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
-  /* The six threads of the silk, dark to light and back. silk.js reads these. */
+  /* The six threads of the silk, dark to light and back. silk.js reads these.
+     The still pictures in img/silk-*.webp have the colours baked in. */
   --silk-1: #03110d; --silk-2: #06332a; --silk-3: #0c6a54; --silk-4: #3fae8e; --silk-5: #0a4a3e; --silk-6: #041d18;
   --on-silk: #ffffff;
   --veil: 3, 17, 13;
@@ -30,8 +31,11 @@ a:hover { text-decoration-thickness: 2px; }
 .button { display: inline-block; padding: 15px 28px; background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; transition: background-color .2s; }
 .button:hover { background: var(--silk-3); }
 
-.silk { position: relative; overflow: hidden; background: linear-gradient(120deg, var(--silk-2), var(--silk-3) 45%, var(--silk-1)); color: var(--on-silk); }
-.silk canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.silk { position: relative; overflow: hidden; color: var(--on-silk); }
+.hero { background: var(--silk-2) url("img/silk-top.webp") 0 0 / cover; }
+.close { background: var(--silk-2) url("img/silk-bottom.webp") 0 0 / cover; }
+.silk canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+.silk canvas.ready { opacity: 1; }
 .silk .wrap { position: relative; }
 
 .hero { display: flex; flex-direction: column; justify-content: space-between; min-height: min(92vh, 53.75rem); min-height: min(92svh, 53.75rem); }
