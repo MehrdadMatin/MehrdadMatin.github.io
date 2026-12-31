@@ -1,4 +1,5 @@
-// Draws moving silk behind the header and footer. If WebGL is missing, the CSS gradient shows instead.
+// Draws moving silk behind the header and footer, over a still picture of the same silk (img/silk-*.webp).
+// If the drawing can't start, the picture stays.
 const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
 const FRAGMENT = `
 precision highp float;
@@ -62,9 +63,10 @@ void main() {
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-function start(canvas) {
+// Gets a canvas ready to draw. Gives back nothing if the graphics card isn't ready.
+async function weave(canvas) {
   const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'low-power' });
-  if (!gl) return canvas.remove();
+  if (!gl || gl.isContextLost()) return;
 
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
@@ -74,7 +76,13 @@ function start(canvas) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return canvas.remove();
+  // A first visit can take a moment to prepare. Wait without freezing the page, where the browser allows it.
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+    await new Promise((done) => setTimeout(done, 30));
+  }
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -82,49 +90,65 @@ function start(canvas) {
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const at = (name) => gl.getUniformLocation(program, name);
-  const uniforms = { size: at('size'), time: at('time'), pointer: at('pointer'), threads: at('threads') };
+  const size = at('size'), time = at('time'), point = at('pointer');
   gl.uniform1f(at('seed'), Number(canvas.dataset.silk));
 
+  const style = getComputedStyle(document.documentElement);
+  gl.uniform3fv(at('threads'), [1, 2, 3, 4, 5, 6].flatMap((i) => {
+    const hex = style.getPropertyValue(`--silk-${i}`).trim();
+    return [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255);
+  }));
+
+  return (clock, pointer) => {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(size, canvas.width, canvas.height);
+    gl.uniform1f(time, clock);
+    gl.uniform2f(point, pointer[0], pointer[1]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
+
+function start(canvas) {
   const goal = [-9, -9];
   const pointer = [-9, -9];
-  let visible = false, frame = 0, last = 0, clock = 0;
+  const waits = [300, 1000, 3000, 8000];
+  let draw, loading = false, visible = false, frame = 0, last = 0, clock = 0;
 
-  function dyeCloth() {
-    const style = getComputedStyle(document.documentElement);
-    const values = [1, 2, 3, 4, 5, 6].flatMap((i) => {
-      const hex = style.getPropertyValue(`--silk-${i}`).trim();
-      return [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255);
-    });
-    gl.uniform3fv(uniforms.threads, values);
+  async function load() {
+    if (draw || loading) return;
+    loading = true;
+    draw = await weave(canvas);
+    loading = false;
+    if (!draw) {
+      if (waits.length) setTimeout(load, waits.shift());
+      return;
+    }
+    resize();
+    canvas.classList.add('ready');
+    play();
   }
 
   function resize() {
+    if (!draw || !canvas.clientWidth) return;
     // Silk is soft, so it is drawn at a modest size to stay light on phones.
     const scale = Math.min(devicePixelRatio, 1.5, 1500 / canvas.clientWidth);
     canvas.width = Math.round(canvas.clientWidth * scale);
     canvas.height = Math.round(canvas.clientHeight * scale);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uniforms.size, canvas.width, canvas.height);
-    paint();
-  }
-
-  function paint() {
-    gl.uniform1f(uniforms.time, clock);
-    gl.uniform2f(uniforms.pointer, pointer[0], pointer[1]);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    draw(clock, pointer);
   }
 
   function tick(now) {
-    frame = visible && !still.matches ? requestAnimationFrame(tick) : 0;
-    if (now - last < 32) return;
+    frame = 0;
+    play();
+    if (!draw || now - last < 32) return;
     clock += Math.min(now - last, 100) / 1000;
     last = now;
     for (const i of [0, 1]) pointer[i] += (goal[i] - pointer[i]) * .08;
-    paint();
+    draw(clock, pointer);
   }
 
   function play() {
-    if (!frame && visible && !still.matches) frame = requestAnimationFrame(tick);
+    if (draw && !frame && visible && !still.matches) frame = requestAnimationFrame(tick);
   }
 
   canvas.parentElement.addEventListener('pointermove', (event) => {
@@ -135,11 +159,20 @@ function start(canvas) {
     goal[1] = (-x * .52 + y * .85) * .95;
     if (pointer[0] < -5) pointer.splice(0, 2, ...goal);
   });
-  canvas.addEventListener('webglcontextlost', () => canvas.remove());
+
+  // Browsers take the graphics card away at times, such as after sleep. Show the picture, then pick up again.
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
+    draw = undefined;
+    canvas.classList.remove('ready');
+  });
+  canvas.addEventListener('webglcontextrestored', load);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+
   still.addEventListener('change', play);
-  dyeCloth();
   new ResizeObserver(resize).observe(canvas);
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; play(); }).observe(canvas);
+  new IntersectionObserver((entries) => { visible = entries.at(-1).isIntersecting; play(); }).observe(canvas);
+  load();
 }
 
 document.querySelectorAll('canvas[data-silk]').forEach(start);
