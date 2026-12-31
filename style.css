@@ -57,7 +57,9 @@ a:hover { text-decoration-thickness: 2px; }
 .work { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 32px clamp(32px, 5vw, 72px); align-items: center; margin-top: 32px; padding: clamp(24px, 4vw, 52px); background: var(--panel); }
 .shot img { display: block; width: 100%; height: auto; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .45); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .shot:hover img { transform: translateY(-6px); }
-.work h3 { margin-top: 20px; font-size: clamp(2rem, 3vw, 2.6rem); }
+.work h3 { font-size: clamp(1.9rem, 3vw, 2.5rem); }
+.work h3 span { display: inline-block; }
+.work p { max-width: 30em; margin-top: 16px; color: var(--soft); }
 .work .button { margin-top: 28px; }
 
 #industry { margin-top: clamp(80px, 9vw, 120px); }
