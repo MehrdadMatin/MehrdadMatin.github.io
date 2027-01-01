@@ -71,6 +71,10 @@ a:hover { text-decoration-thickness: 2px; }
 .work p { max-width: 30em; margin-top: 16px; color: var(--soft); }
 .work .role { margin: 8px 0 0; color: var(--ink); font-size: 1.25rem; }
 .work .button { margin-top: 28px; }
+.work + .work { margin-top: 16px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
+.links .button { margin-top: 0; }
+.links a:not(.button) { padding-block: 10px; font-weight: 600; }
 
 #industry { margin-top: clamp(80px, 9vw, 120px); }
 .jobs { display: grid; gap: 16px; margin: 32px 0 clamp(88px, 10vw, 136px); }
