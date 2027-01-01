@@ -16,7 +16,7 @@ Plain HTML, CSS and JavaScript, with nothing to install or build. The moving sil
 | `style.css` | Layout, type and colours (the colours are at the top) |
 | `silk.js` | The moving silk |
 | `404.html` | The "page not found" page |
-| `img/` | The app screenshot, still pictures of the silk, the link preview image and the browser tab icon |
+| `img/` | The app screenshots, still pictures of the silk, the link preview image and the browser tab icon |
 | `fonts/` | The two typefaces and their licences |
 
 ## Changing it
